@@ -1,0 +1,86 @@
+{% extends "expressbuses/layout.html" %}
+
+{% block content %}
+<div class="buses-container">
+    <div class="buses-header">
+        <h1>Select your seats</h1>
+        <p class="route-info">
+            <strong>{{ origin.name }}</strong> to <strong>{{ destination.name }}</strong>
+            {% if travel_date %}<span class="travel-date">on {{ travel_date }}</span>{% endif %}
+        </p>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% else %}
+        <div class="route-summary mb-4">
+            <p><strong>Bus:</strong> {{ route.bus.bus_name }}</p>
+            <p><strong>Departure:</strong> {{ route.departure_time|time:"H:i" }}</p>
+            <p><strong>Duration:</strong> {{ route.duration }}</p>
+            <p><strong>Price:</strong> ${{ route.price }}</p>
+        </div>
+
+        {% if seat_error %}
+            <div class="alert alert-danger">{{ seat_error }}</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'select_seats' %}?route_id={{ route.id }}&travel_date={{ travel_date|urlencode }}">
+            {% csrf_token %}
+            <div class="seat-selection-info">
+                {% if selected_seat %}
+                    <div class="alert alert-info">Selected seat: <strong>{{ selected_seat.seat_number }}</strong></div>
+                {% else %}
+                    <div class="alert alert-info">Choose one available seat from the layout below.</div>
+                {% endif %}
+            </div>
+
+            {% if seats_by_row %}
+                <div class="bus-layout">
+                    <div class="bus-front">Front of Bus</div>
+                    {% for row, row_seats in seats_by_row.items %}
+                        <div class="seat-row">
+                            <div class="row-content">
+                                <div class="left-seats">
+                                    {% for seat in row_seats|slice:":2" %}
+                                        <button
+                                            type="button"
+                                            class="seat-card {% if seat.is_booked %}seat-booked{% else %}seat-available{% endif %} {% if selected_seat and selected_seat.id == seat.id %}seat-selected{% endif %}"
+                                            data-seat-id="{{ seat.id }}"
+                                            {% if seat.is_booked %}disabled{% endif %}
+                                        >
+                                            <span>{{ seat.seat_number }}</span>
+                                            <small>{% if seat.is_booked %}Booked{% else %}Available{% endif %}</small>
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                                <div class="aisle">
+                                    <span>Aisle</span>
+                                </div>
+                                <div class="right-seats">
+                                    {% for seat in row_seats|slice:"2:" %}
+                                        <button
+                                            type="button"
+                                            class="seat-card {% if seat.is_booked %}seat-booked{% else %}seat-available{% endif %} {% if selected_seat and selected_seat.id == seat.id %}seat-selected{% endif %}"
+                                            data-seat-id="{{ seat.id }}"
+                                            {% if seat.is_booked %}disabled{% endif %}
+                                        >
+                                            <span>{{ seat.seat_number }}</span>
+                                            <small>{% if seat.is_booked %}Booked{% else %}Available{% endif %}</small>
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <div class="bus-back">Back of Bus</div>
+                </div>
+
+                <input type="hidden" name="seat_id" id="seat_id_input" value="{% if selected_seat %}{{ selected_seat.id }}{% endif %}">
+                <button type="submit" class="search-button mt-4">Confirm Seat</button>
+            {% else %}
+                <div class="alert alert-info">No seats found for this bus route.</div>
+            {% endif %}
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

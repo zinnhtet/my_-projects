@@ -1,0 +1,42 @@
+{% extends "expressbuses/layout.html" %}
+ 
+ {% block content %}
+ <div class="hero-section">
+    <h1>Welcome to Express Buses!</h1>
+    <p>Find and book your perfect bus ride across the country</p>
+    
+    <form method="get" action="{% url 'select_buses' %}" class="search-form">
+        <div class="search-row">
+            <div class="search-input-group">
+                <label for="cityInput">From</label>
+                <div class="input-wrapper">
+                    <input type="text" id="cityInput" placeholder="Departure city" class="search-input">
+                    <ul id="suggestions" class="suggestions-list"></ul>
+                </div>
+            </div>
+            
+            <div class="search-input-group">
+                <label for="destinationInput">To</label>
+                <div class="input-wrapper">
+                    <input type="text" id="destinationInput" placeholder="Destination city" class="search-input">
+                    <ul id="suggestionsTo" class="suggestions-list"></ul>
+                </div>
+            </div>
+            
+            <div class="search-input-group">
+                <label for="booking_date">Date</label>
+                <input type="date" id="booking_date" name="booking_date" class="search-input" required>
+            </div>
+            
+            <button type="submit" class="search-button">
+                <span>Search Routes</span>
+            </button>
+        </div>
+        
+        <input type="hidden" name="origin" id="originInput">
+        <input type="hidden" name="destination" id="destinationInputHidden">
+        <input type="hidden" name="booking_date" id="booking_date_hidden">
+    </form>
+</div>
+ 
+ {% endblock %}

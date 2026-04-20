@@ -1,0 +1,57 @@
+{% extends "expressbuses/layout.html" %}
+
+{% block content %}
+<div class="buses-container">
+    <div class="buses-header">
+        <h1>Available Buses</h1>
+        <p class="route-info">
+            <strong>{{ origin.name }}</strong> to <strong>{{ destination.name }}</strong>
+            {% if travel_date %}<span class="travel-date">on {{ travel_date }}</span>{% endif %}
+        </p>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% elif buses %}
+        <div class="buses-grid">
+            {% for bus in buses %}
+                <div class="bus-card {% if forloop.first %}featured-bus{% endif %}">
+                    {% if forloop.first %}
+                        <div class="badge-featured">First Departure</div>
+                    {% endif %}
+                    
+                    <div class="bus-header">
+                        <h3>{{ bus.bus.bus_name }}</h3>
+                        <div class="departure-time">
+                            <i class="icon">🕐</i>
+                            <span>{{ bus.departure_time|time:"H:i" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="bus-details">
+                        <div class="detail-item">
+                            <span class="label">Route:</span>
+                            <span class="value">{{ bus.origin.name }} → {{ bus.destination.name }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Duration:</span>
+                            <span class="value">{{ bus.duration }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Available Seats:</span>
+                            <span class="value seat-count">{{ bus.bus.total_seat }}</span>
+                        </div>
+                    </div>
+
+                    <div class="bus-footer">
+                        <div class="price">${{ bus.price }}</div>
+                        <a href="{% url 'select_seats' %}?route_id={{ bus.id }}&travel_date={{ travel_date|urlencode }}" class="btn btn-primary select-btn">Select Bus</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No buses found for the selected route and date.</div>
+    {% endif %}
+</div>
+{% endblock %}
